@@ -10,6 +10,12 @@ inputs:
     description: 'The framework to check'
     required: false
     default: 'terraform'
+  check:
+    description: 'Specific check to run'
+    required: false
+  plan_file:
+    description: 'Terraform plan file to scan (should be generated with terraform show -json)'
+    required: false
   output_format:
     description: 'The output format (cli, json, sarif, etc.)'
     required: false
@@ -36,7 +42,16 @@ runs:
           --framework "${{ inputs.framework }}"
           --output "${{ inputs.output_format }}"
           --prisma-api-url "${{ inputs.prisma-api-url }}"
+          --external-checks-dir ${{ github.action_path }}/policies
         )
+
+        if [[ -n "${{ inputs.check }}" ]]; then
+          args+=(--check "${{ inputs.check }}")
+        fi
+
+        if [[ -n "${{ inputs.plan_file }}" ]]; then
+          args+=(--file "${{ inputs.plan_file }}")
+        fi
 
         if [[ "${{ inputs.quiet }}" == 'true' ]]; then
           args+=(--quiet)

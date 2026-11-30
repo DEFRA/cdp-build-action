@@ -5,6 +5,7 @@ cd "$1"
 
 terraform plan -input=false -var-file "environments/${ENVIRONMENT}/terraform.tfvars" -compact-warnings -out="${ENVIRONMENT}.plan.file"
 TF_FORCE_COLOR=1 terraform show "${ENVIRONMENT}.plan.file" | tee "${ENVIRONMENT}.tf_plan.txt"
+TF_FORCE_COLOR=1 terraform show -json "${ENVIRONMENT}.plan.file" | jq > "${ENVIRONMENT}.tfplan.json"
 EXITCODE=$?
 
 # Check the file size of the plan output file
