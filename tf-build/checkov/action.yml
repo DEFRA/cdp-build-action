@@ -10,8 +10,8 @@ inputs:
     description: 'The framework to check'
     required: false
     default: 'terraform'
-  custom_checks:
-    description: 'Whether to include the custom checks defined locally in this action'
+  custom_policies:
+    description: 'Whether to include the custom policies defined locally in this action'
     required: false
     default: 'false'
   check:
@@ -48,7 +48,7 @@ runs:
           --prisma-api-url "${{ inputs.prisma-api-url }}"
         )
 
-        if [[ "${{ inputs.custom_checks }}" == 'true' ]]; then
+        if [[ "${{ inputs.custom_policies }}" == 'true' ]]; then
           args+=(--external-checks-dir "${{ github.action_path }}/policies")
         fi
 
