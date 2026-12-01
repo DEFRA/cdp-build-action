@@ -10,6 +10,16 @@ inputs:
     description: 'The framework to check'
     required: false
     default: 'terraform'
+  custom_policies:
+    description: 'Whether to include the custom policies defined locally in this action'
+    required: false
+    default: 'false'
+  check:
+    description: 'Specific check to run'
+    required: false
+  plan_file:
+    description: 'Terraform plan file to scan (should be generated with terraform show -json)'
+    required: false
   output_format:
     description: 'The output format (cli, json, sarif, etc.)'
     required: false
@@ -37,6 +47,18 @@ runs:
           --output "${{ inputs.output_format }}"
           --prisma-api-url "${{ inputs.prisma-api-url }}"
         )
+
+        if [[ "${{ inputs.custom_policies }}" == 'true' ]]; then
+          args+=(--external-checks-dir "${{ github.action_path }}/policies")
+        fi
+
+        if [[ -n "${{ inputs.check }}" ]]; then
+          args+=(--check "${{ inputs.check }}")
+        fi
+
+        if [[ -n "${{ inputs.plan_file }}" ]]; then
+          args+=(--file "${{ inputs.plan_file }}")
+        fi
 
         if [[ "${{ inputs.quiet }}" == 'true' ]]; then
           args+=(--quiet)
