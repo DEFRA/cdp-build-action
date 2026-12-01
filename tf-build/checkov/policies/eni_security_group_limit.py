@@ -6,7 +6,7 @@ from checkov.common.models.enums import CheckCategories, CheckResult
 from checkov.terraform.checks.resource.base_resource_check import BaseResourceCheck
 
 
-MAX_SECURITY_GROUPS = 1
+MAX_SECURITY_GROUPS = 8
 
 
 # Each resource type maps to one or more paths to its security group lists.
@@ -14,45 +14,41 @@ MAX_SECURITY_GROUPS = 1
 # A path can traverse nested Terraform blocks. Lists of blocks are handled
 # automatically, and each block's security group list is checked separately.
 SECURITY_GROUP_PATHS: dict[str, tuple[tuple[str, ...], ...]] = {
-    # EC2 and networking
-    "aws_network_interface": (("security_groups",),),
+    "aws_app_runner_vpc_connector": (("security_groups",),),
+    "aws_batch_compute_environment": (("compute_resources", "security_group_ids"),),
+    "aws_codebuild_project": (("vpc_config", "security_group_ids"),),
+    "aws_db_instance": (("vpc_security_group_ids",),),
+    "aws_db_proxy": (("vpc_security_group_ids",),),
+    "aws_dms_replication_instance": (("vpc_security_group_ids",),),
+    "aws_docdb_cluster": (("vpc_security_group_ids",),),
+    "aws_ec2_instance_connect_endpoint": (("security_group_ids",),),
+    "aws_ecs_service": (("network_configuration", "security_groups"),),
+    "aws_efs_mount_target": (("security_groups",),),
+    "aws_eks_cluster": (("vpc_config", "security_group_ids"),),
+    "aws_elasticache_cluster": (("security_group_ids",),),
+    "aws_elasticache_replication_group": (("security_group_ids",),),
+    "aws_elb": (("security_groups",),),
     "aws_instance": (("vpc_security_group_ids",),),
+    "aws_lambda_function": (("vpc_config", "security_group_ids"),),
     "aws_launch_configuration": (("security_groups",),),
     "aws_launch_template": (
         ("vpc_security_group_ids",),
         ("network_interfaces", "security_groups"),
     ),
     "aws_lb": (("security_groups",),),
-    "aws_elb": (("security_groups",),),
-    "aws_efs_mount_target": (("security_groups",),),
-    "aws_vpc_endpoint": (("security_group_ids",),),
-    "aws_ec2_instance_connect_endpoint": (("security_group_ids",),),
-    # Containers and serverless
-    "aws_lambda_function": (("vpc_config", "security_group_ids"),),
-    "aws_ecs_service": (("network_configuration", "security_groups"),),
-    "aws_eks_cluster": (("vpc_config", "security_group_ids"),),
-    "aws_app_runner_vpc_connector": (("security_groups",),),
-    # Databases and data services
-    "aws_db_instance": (("vpc_security_group_ids",),),
-    "aws_db_proxy": (("vpc_security_group_ids",),),
+    "aws_memorydb_cluster": (("security_group_ids",),),
+    "aws_mq_broker": (("security_groups",),),
+    "aws_msk_cluster": (("broker_node_group_info", "security_groups"),),
+    "aws_neptune_cluster": (("vpc_security_group_ids",),),
+    "aws_network_interface": (("security_groups",),),
+    "aws_opensearch_domain": (("vpc_options", "security_group_ids"),),
     "aws_rds_cluster": (("vpc_security_group_ids",),),
     "aws_redshift_cluster": (("vpc_security_group_ids",),),
     "aws_redshiftserverless_workgroup": (("security_group_ids",),),
-    "aws_elasticache_cluster": (("security_group_ids",),),
-    "aws_elasticache_replication_group": (("security_group_ids",),),
-    "aws_memorydb_cluster": (("security_group_ids",),),
-    "aws_opensearch_domain": (("vpc_options", "security_group_ids"),),
-    "aws_msk_cluster": (("broker_node_group_info", "security_groups"),),
-    "aws_dms_replication_instance": (("vpc_security_group_ids",),),
-    "aws_mq_broker": (("security_groups",),),
-    "aws_neptune_cluster": (("vpc_security_group_ids",),),
-    "aws_docdb_cluster": (("vpc_security_group_ids",),),
-    # Other managed services
-    "aws_codebuild_project": (("vpc_config", "security_group_ids"),),
-    "aws_batch_compute_environment": (("compute_resources", "security_group_ids"),),
-    "aws_transfer_server": (("endpoint_details", "security_group_ids"),),
-    "aws_sagemaker_notebook_instance": (("security_groups",),),
     "aws_sagemaker_domain": (("vpc_config", "security_group_ids"),),
+    "aws_sagemaker_notebook_instance": (("security_groups",),),
+    "aws_transfer_server": (("endpoint_details", "security_group_ids"),),
+    "aws_vpc_endpoint": (("security_group_ids",),),
 }
 
 

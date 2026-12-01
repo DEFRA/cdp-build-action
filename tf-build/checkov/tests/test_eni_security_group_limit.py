@@ -20,9 +20,9 @@ def limit_test_cases(resource_type, attribute_path):
     cases = []
 
     for count in (
-            MAX_SECURITY_GROUPS - 1,
-            MAX_SECURITY_GROUPS,
-            MAX_SECURITY_GROUPS + 1,
+        MAX_SECURITY_GROUPS - 1,
+        MAX_SECURITY_GROUPS,
+        MAX_SECURITY_GROUPS + 1,
     ):
         value = security_groups(count)
 
@@ -35,15 +35,12 @@ def limit_test_cases(resource_type, attribute_path):
 
         current[attribute_path[-1]] = value
 
-        expected = (
-            CheckResult.PASSED
-            if count <= MAX_SECURITY_GROUPS
-            else CheckResult.FAILED
-        )
+        expected = CheckResult.PASSED if count <= MAX_SECURITY_GROUPS else CheckResult.FAILED
 
         cases.append((resource_type, conf, expected))
 
     return cases
+
 
 @pytest.mark.parametrize(
     "resource_type, conf, expected",
