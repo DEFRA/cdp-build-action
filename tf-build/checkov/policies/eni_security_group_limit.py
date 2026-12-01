@@ -102,7 +102,7 @@ def normalise_security_groups(value: Any) -> list[Any]:
 
 class EniSecurityGroupLimit(BaseResourceCheck):
     def __init__(self) -> None:
-        name = "Ensure no more than 5 security groups are attached to an ENI"
+        name = f"Ensure no more than {MAX_SECURITY_GROUPS} security groups are attached to an ENI"
         check_id = "CKV_AWS_CDP_001"
         categories = (CheckCategories.NETWORKING,)
 
