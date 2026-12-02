@@ -3,12 +3,17 @@ name: 'Configure GitHub User'
 description: Configure the git user name & email (required before commiting to a repo)
 
 inputs:
+  github_token:
+    description: The github token to use
+    required: true
   username:
     description: Git user.name to configure
-    required: true
+    required: false
+    default: "cdp-github-action[bot]"
   email:
     description: Git user.email to configure
-    required: true
+    required: false
+    default: "147416134+cdp-github-action[bot]@users.noreply.github.com"
 
 runs:
   using: "composite"
@@ -16,7 +21,7 @@ runs:
     - name: Configure git
       shell: bash
       env:
-        TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TOKEN: ${{ inputs.github_token }}
         USERNAME: ${{ inputs.username }}
         EMAIL: ${{ inputs.email }}
       run: |
