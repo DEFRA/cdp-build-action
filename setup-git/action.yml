@@ -1,0 +1,50 @@
+name: 'Configure GitHub User'
+
+description: Configure the git user name & email (required before commiting to a repo)
+
+inputs:
+  username:
+    description: Git user.name to configure
+    required: false
+    default: "cdp-github-action[bot]"
+  email:
+    description: Git user.email to configure
+    required: false
+    default: "147416134+cdp-github-action[bot]@users.noreply.github.com"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Configure git
+      shell: bash
+      env:
+        TOKEN: ${{ github.token }}
+        USERNAME: ${{ inputs.username }}
+        EMAIL: ${{ inputs.email }}
+      run: |
+        echo "GH_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+        GLOBAL_GIT_CONFIG_FILE="${RUNNER_TEMP}/cdp-gitconfig"
+        echo "GIT_CONFIG_GLOBAL=${GLOBAL_GIT_CONFIG_FILE}" >> "$GITHUB_ENV"
+        echo "GIT_TERMINAL_PROMPT=0" >> "$GITHUB_ENV"
+
+        export GIT_CONFIG_GLOBAL="${GLOBAL_GIT_CONFIG_FILE}"
+        export GIT_TERMINAL_PROMPT=0
+
+        rm -f "${GLOBAL_GIT_CONFIG_FILE}"
+
+        # An empty extraheader resets all earlier ones, including headers that
+        # actions/checkout writes to an included file, which --unset-all can't reach.
+        if [ -d ".git" ]; then
+          git config --local --add http.https://github.com/.extraheader ""
+        fi
+
+        git config --file "${GLOBAL_GIT_CONFIG_FILE}" \
+          url."https://x-access-token:${TOKEN}@github.com".insteadOf "https://github.com"
+
+        if [ -n "$USERNAME" ]; then
+          git config --global user.name "$USERNAME"
+        fi
+        if [ -n "$EMAIL" ]; then
+          git config --global user.email "$EMAIL"
+        fi
