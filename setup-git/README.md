@@ -6,7 +6,6 @@ The `setup-github` action configures git with a `user.name` and `user.email` so 
 
 | Input          | Description                    | Required |
 |----------------|--------------------------------|----------|
-| `github_token` | The github token to use.       | yes      |
 | `username`     | Git `user.name` to configure.  | no       |
 | `email`        | Git `user.email` to configure. | no       |
 
