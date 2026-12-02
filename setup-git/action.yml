@@ -3,9 +3,6 @@ name: 'Configure GitHub User'
 description: Configure the git user name & email (required before commiting to a repo)
 
 inputs:
-  github_token:
-    description: The github token to use
-    required: true
   username:
     description: Git user.name to configure
     required: false
@@ -21,7 +18,7 @@ runs:
     - name: Configure git
       shell: bash
       env:
-        TOKEN: ${{ inputs.github_token }}
+        TOKEN: ${{ github.token }}
         USERNAME: ${{ inputs.username }}
         EMAIL: ${{ inputs.email }}
       run: |
