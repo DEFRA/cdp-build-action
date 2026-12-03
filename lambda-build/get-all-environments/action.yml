@@ -11,6 +11,10 @@ inputs:
   private_key_id:
     description: Secret for GitHub App
     required: true
+  include_connectivity:
+    description: Include the "connectivity" environment in the output
+    required: false
+    default: "false"
 
 outputs:
   environments:
@@ -31,6 +35,8 @@ runs:
     - name: Get environments map
       id: get-environments
       shell: python
+      env:
+        INCLUDE_CONNECTIVITY: ${{ inputs.include_connectivity }}
       run: |
         import json
         import base64
@@ -38,6 +44,7 @@ runs:
         import os
         import requests
 
+        include_connectivity = os.environ["INCLUDE_CONNECTIVITY"].lower() == "true"
         token = os.environ["GH_TOKEN"]
         url = "https://api.github.com/repos/DEFRA/cdp-tf-platform/contents/static/global/config.yml"
 
@@ -60,7 +67,7 @@ runs:
             "include": [
                 {"ENVIRONMENT": k, "AWS_ACCOUNT_ID": v}
                 for k, v in data.get("cdp_environments", {}).items()
-                if k != "connectivity"
+                if include_connectivity or k != "connectivity"
             ]
         }
 
