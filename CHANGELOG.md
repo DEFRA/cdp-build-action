@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/DEFRA/cdp-build-action/compare/v1.7.0...v1.8.0) (2026-12-03)
+
+
+### Features
+
+* CORE-4522 add custom checkov checks and option to check plan ([#155](https://github.com/DEFRA/cdp-build-action/issues/155)) ([55a6618](https://github.com/DEFRA/cdp-build-action/commit/55a6618d8360f66694c818fcafb1498a7437be22))
+
 ## [1.7.0](https://github.com/DEFRA/cdp-build-action/compare/v1.6.0...v1.7.0) (2026-11-23)
 
 
