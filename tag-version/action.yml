@@ -6,33 +6,33 @@ inputs:
     description: 'Token used to create the tag through the GitHub API'
     required: true
   dry-run:
-    description: 'Only work out the next version, do not create the tag'
+    description: 'Only work out the next version, do not create the tag. Default: false'
     required: false
-    default: 'false'
+    default: ''
   default-bump:
-    description: 'Bump used when no commit message contains #major, #minor or #patch: major, minor, patch or none'
+    description: 'Bump used when no commit message contains #major, #minor or #patch: major, minor, patch or none. Default: minor'
     required: false
-    default: 'minor'
+    default: ''
   with-v:
-    description: 'Prefix the version with v'
+    description: 'Prefix the version with v. Default: false'
     required: false
-    default: 'false'
+    default: ''
   tag-prefix:
     description: 'Custom version prefix, overrides with-v'
     required: false
     default: ''
   tag-context:
-    description: 'Where to look for the latest tag: repo (whole repository) or branch (tags merged into HEAD)'
+    description: 'Where to look for the latest tag: repo (whole repository) or branch (tags merged into HEAD). Default: repo'
     required: false
-    default: 'repo'
+    default: ''
   prerelease:
-    description: 'Create a prerelease version outside the main and master branches'
+    description: 'Create a prerelease version outside the main and master branches. Default: false'
     required: false
-    default: 'false'
+    default: ''
   prerelease-suffix:
-    description: 'Prerelease identifier, e.g. beta gives 1.2.0-beta.0'
+    description: 'Prerelease identifier, e.g. beta gives 1.2.0-beta.0. Default: beta'
     required: false
-    default: 'beta'
+    default: ''
 
 outputs:
   new_tag:
@@ -56,11 +56,11 @@ runs:
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        DRY_RUN: ${{ inputs.dry-run }}
-        DEFAULT_BUMP: ${{ inputs.default-bump }}
-        WITH_V: ${{ inputs.with-v }}
-        TAG_PREFIX: ${{ inputs.tag-prefix }}
-        TAG_CONTEXT: ${{ inputs.tag-context }}
-        PRERELEASE: ${{ inputs.prerelease }}
-        PRERELEASE_SUFFIX: ${{ inputs.prerelease-suffix }}
+        DRY_RUN: ${{ inputs.dry-run || env.DRY_RUN }}
+        DEFAULT_BUMP: ${{ inputs.default-bump || env.DEFAULT_BUMP }}
+        WITH_V: ${{ inputs.with-v || env.WITH_V }}
+        TAG_PREFIX: ${{ inputs.tag-prefix || env.TAG_PREFIX }}
+        TAG_CONTEXT: ${{ inputs.tag-context || env.TAG_CONTEXT }}
+        PRERELEASE: ${{ inputs.prerelease || env.PRERELEASE }}
+        PRERELEASE_SUFFIX: ${{ inputs.prerelease-suffix || env.PRERELEASE_SUFFIX }}
       run: ${{ github.action_path }}/tag.sh

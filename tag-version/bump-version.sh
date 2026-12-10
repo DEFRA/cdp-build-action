@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Same results as the npm semver CLI (`semver -i <part> [--preid <id>] <version>`) for the bumps tag.sh makes.
+# Same results as the npm semver CLI (`semver -i <part> [--preid <id>] <version>`) for the tags tag.sh matches (no build metadata).
 bump_version() {
     local part=$1 version=$2 preid=${3:-}
     local number='0|[1-9][0-9]*'

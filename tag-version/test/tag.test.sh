@@ -83,4 +83,17 @@ tag 1.2.4-hotfix-urgent-b.0; commit "another hotfix"
 # shellcheck disable=SC2086
 check "next hotfix" 1.2.4-hotfix-urgent-b.1 "$(new_tag_from $hotfix)"
 
+new_repo; tag 1.2.3; tag v1.5.0; commit "a change"
+check "v-prefixed tag is ignored without WITH_V" 1.3.0 "$(new_tag_from)"
+
+new_repo; tag 1.2.3; tag api-docs-9.0.0; commit "a change"
+check "tag ending in a version is ignored" 1.3.0 "$(new_tag_from)"
+check "CUSTOM_TAG overrides the computed version" 1.2.4-hotfix "$(new_tag_from CUSTOM_TAG=1.2.4-hotfix)"
+
+new_repo; tag v1.2.3; tag release-v9.0.0; commit "a change"
+check "tag ending in a v-version is ignored with WITH_V" v1.3.0 "$(new_tag_from WITH_V=true)"
+
+new_repo; tag 1.2.3; branch feature/x; tag api-docs-1.3.0-beta.4; commit "a change"
+check "prerelease tag ending in a version is ignored" 1.3.0-beta.0 "$(new_tag_from TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=beta)"
+
 report
