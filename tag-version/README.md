@@ -45,7 +45,7 @@ GitHub-hosted runners have.
 | `prerelease` | `false` | Create a prerelease version outside `main` and `master` |
 | `prerelease-suffix` | `beta` | Prerelease identifier |
 
-An input left empty falls back to the environment variable the original action read (`DRY_RUN`, `DEFAULT_BUMP`,
+An input left empty falls back to the environment variable the original action read (`GITHUB_TOKEN`, `DRY_RUN`, `DEFAULT_BUMP`,
 `WITH_V`, `TAG_PREFIX`, `TAG_CONTEXT`, `PRERELEASE`, `PRERELEASE_SUFFIX`), then to the default above. The original's
 other variables, such as `CUSTOM_TAG`, still work when set in the job environment, e.g. through `$GITHUB_ENV`.
 

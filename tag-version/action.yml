@@ -3,8 +3,9 @@ description: 'Works out the next semver version from git tags and commit message
 
 inputs:
   github-token:
-    description: 'Token used to create the tag through the GitHub API'
-    required: true
+    description: 'Token used to create the tag through the GitHub API. Falls back to the GITHUB_TOKEN env var'
+    required: false
+    default: ''
   dry-run:
     description: 'Only work out the next version, do not create the tag. Default: false'
     required: false
@@ -55,7 +56,7 @@ runs:
       id: tag
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GITHUB_TOKEN: ${{ inputs.github-token || env.GITHUB_TOKEN }}
         DRY_RUN: ${{ inputs.dry-run || env.DRY_RUN }}
         DEFAULT_BUMP: ${{ inputs.default-bump || env.DEFAULT_BUMP }}
         WITH_V: ${{ inputs.with-v || env.WITH_V }}
