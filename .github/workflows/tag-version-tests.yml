@@ -1,0 +1,23 @@
+name: "Tag Version Tests"
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - 'tag-version/**'
+
+permissions:
+  contents: read
+
+jobs:
+  tag-version-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: DEFRA/cdp-build-action/checkout@stable
+
+      - name: Run bump-version tests
+        run: tag-version/test/bump-version.test.sh
+
+      - name: Run tag tests
+        run: tag-version/test/tag.test.sh

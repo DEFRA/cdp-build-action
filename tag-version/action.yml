@@ -1,0 +1,66 @@
+name: 'Tag Version'
+description: 'Works out the next semver version from git tags and commit messages, and tags the commit'
+
+inputs:
+  github-token:
+    description: 'Token used to create the tag through the GitHub API'
+    required: true
+  dry-run:
+    description: 'Only work out the next version, do not create the tag'
+    required: false
+    default: 'false'
+  default-bump:
+    description: 'Bump used when no commit message contains #major, #minor or #patch: major, minor, patch or none'
+    required: false
+    default: 'minor'
+  with-v:
+    description: 'Prefix the version with v'
+    required: false
+    default: 'false'
+  tag-prefix:
+    description: 'Custom version prefix, overrides with-v'
+    required: false
+    default: ''
+  tag-context:
+    description: 'Where to look for the latest tag: repo (whole repository) or branch (tags merged into HEAD)'
+    required: false
+    default: 'repo'
+  prerelease:
+    description: 'Create a prerelease version outside the main and master branches'
+    required: false
+    default: 'false'
+  prerelease-suffix:
+    description: 'Prerelease identifier, e.g. beta gives 1.2.0-beta.0'
+    required: false
+    default: 'beta'
+
+outputs:
+  new_tag:
+    description: 'The new version'
+    value: ${{ steps.tag.outputs.new_tag }}
+  tag:
+    description: 'The latest version after running this action'
+    value: ${{ steps.tag.outputs.tag }}
+  old_tag:
+    description: 'The previous version'
+    value: ${{ steps.tag.outputs.old_tag }}
+  part:
+    description: 'The part of the version that was bumped'
+    value: ${{ steps.tag.outputs.part }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Tag version
+      id: tag
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        DEFAULT_BUMP: ${{ inputs.default-bump }}
+        WITH_V: ${{ inputs.with-v }}
+        TAG_PREFIX: ${{ inputs.tag-prefix }}
+        TAG_CONTEXT: ${{ inputs.tag-context }}
+        PRERELEASE: ${{ inputs.prerelease }}
+        PRERELEASE_SUFFIX: ${{ inputs.prerelease-suffix }}
+      run: ${{ github.action_path }}/tag.sh

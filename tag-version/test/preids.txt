@@ -1,0 +1,15 @@
+# Prerelease identifiers to bump with, one per line.
+alpha
+01
+123
+beta
+core-4023
+feature-core-3927-bucket-management-api
+feature-x
+hotfix-bug1
+hotfix-urgent-b
+my_suffix
+new-search2
+rc
+RC
+rc.1

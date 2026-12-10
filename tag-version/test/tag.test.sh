@@ -1,0 +1,86 @@
+#!/bin/bash
+# Runs tag.sh on throwaway git repos. Expected versions were recorded from anothrNick/github-tag-action 1.75.0.
+
+set -uo pipefail
+
+TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ACTION_DIR="$(dirname "$TEST_DIR")"
+TAG_SCRIPT=${TAG_SCRIPT:-"${ACTION_DIR}/tag.sh"}
+source "${TEST_DIR}/assert.sh"
+
+workdir=$(mktemp -d)
+trap 'rm -rf "$workdir"' EXIT
+
+new_repo() {
+    rm -rf "${workdir}/origin.git" "${workdir}/repo"
+    git init -q --bare "${workdir}/origin.git"
+    git init -q -b main "${workdir}/repo"
+    git -C "${workdir}/repo" remote add origin "${workdir}/origin.git"
+    commit "initial commit"
+}
+
+commit() {
+    git -C "${workdir}/repo" -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m "$1"
+}
+
+tag() {
+    git -C "${workdir}/repo" tag "$1"
+    git -C "${workdir}/repo" push -q origin "$1"
+}
+
+branch() {
+    git -C "${workdir}/repo" checkout -q -b "$1"
+}
+
+new_tag_from() {
+    local output="${workdir}/output"
+    : > "$output"
+    (
+        cd "${workdir}/repo" || exit 1
+        env -i PATH="$PATH" HOME="$workdir" \
+            GITHUB_WORKSPACE="${workdir}/repo" GITHUB_OUTPUT="$output" \
+            WITH_V=false DRY_RUN=true "$@" \
+            "$TAG_SCRIPT" > "${workdir}/log" 2>&1
+    ) || { echo "tag.sh failed:"; cat "${workdir}/log"; }
+    sed -n 's/^new_tag=//p' "$output" | tail -n 1
+}
+
+new_repo
+check "no tags yet: minor from 0.0.0" 0.1.0 "$(new_tag_from)"
+
+tag 1.2.3; commit "a change"
+check "default bump is minor" 1.3.0 "$(new_tag_from)"
+check "DEFAULT_BUMP=patch" 1.2.4 "$(new_tag_from DEFAULT_BUMP=patch)"
+
+commit "breaking #major"
+check "#major in a commit since the last tag" 2.0.0 "$(new_tag_from)"
+
+new_repo; tag 1.2.3; commit "small fix #patch"
+check "#patch in a commit since the last tag" 1.2.4 "$(new_tag_from)"
+
+new_repo; tag 1.2.3
+check "no commits since the last tag" 1.2.3 "$(new_tag_from)"
+
+new_repo; tag 1.2.3; tag 1.10.0; commit "a change"
+check "repo context picks the highest version" 1.11.0 "$(new_tag_from)"
+
+new_repo; tag 1.2.3; commit "a change"
+check "empty TAG_PREFIX is ignored" 1.3.0 "$(new_tag_from TAG_PREFIX=)"
+
+new_repo; tag 1.2.3; branch feature/x; commit "a change"
+check "prerelease on a branch" 1.3.0-beta.0 "$(new_tag_from TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=beta)"
+tag 1.3.0-beta.0; commit "another change"
+check "next prerelease on the same branch" 1.3.0-beta.1 "$(new_tag_from TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=beta)"
+
+new_repo; tag 1.2.3; commit "a change"
+check "no prerelease on main" 1.3.0 "$(new_tag_from TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=beta)"
+
+new_repo; tag 1.2.3; branch hotfix/urgent_B; commit "hotfix"
+hotfix="DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-urgent-b"
+# shellcheck disable=SC2086
+check "hotfix" 1.2.4-hotfix-urgent-b.0 "$(new_tag_from $hotfix)"
+tag 1.2.4-hotfix-urgent-b.0; commit "another hotfix"
+# shellcheck disable=SC2086
+check "next hotfix" 1.2.4-hotfix-urgent-b.1 "$(new_tag_from $hotfix)"
+
+report
