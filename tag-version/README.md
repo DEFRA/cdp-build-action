@@ -57,14 +57,21 @@ other variables, such as `CUSTOM_TAG`, still work when set in the job environmen
 ## Tests
 
 ```sh
-tag-version/test/bump-version.test.sh   # needs npm and node
+tag-version/test/bump-version.test.sh   # needs only bash
 tag-version/test/tag.test.sh            # needs git
 ```
 
-`bump-version.test.sh` compares `bump_version` with npm `semver` (7.8.6, installed into a temp folder) on every
+`bump-version.test.sh` checks `bump_version` against `test/bump-expected.txt`: npm `semver` 7.8.6's answer for every
 combination of part (`major`, `minor`, `patch`, `prerelease`), version (`test/versions.txt`) and prerelease id
-(`test/preids.txt`). Add a line to either file to test more. Where npm can't produce a version, our function fails with
-an error (the npm CLI prints `null` for an invalid prerelease id).
+(`test/preids.txt`). After adding a line to either list, regenerate the file (needs `npm` and `node`); the test fails
+until you do:
+
+```sh
+tag-version/test/generate-bump-expected.sh
+```
+
+Where npm can't produce a version, our function fails with an error (the npm CLI prints `null` for an invalid prerelease
+id).
 
 `tag.test.sh` runs `tag.sh` in dry-run mode on throwaway git repos and checks the version it works out. The expected
 versions are the ones the original action produced. Set `TAG_SCRIPT` to run the same scenarios against another script.
