@@ -55,6 +55,7 @@ runs:
       with:
         mask-password: 'true'
 
+    # Tags before the build so concurrent runs cannot claim the same version; removed below if the image is not pushed
     - name: auto-version
       id: version
       if: inputs.version == ''
@@ -62,9 +63,10 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         WITH_V: false
-        DRY_RUN: true
+        DRY_RUN: ${{ inputs.push != 'true' }}
 
     - name: Docker Build
+      id: docker-build
       uses: docker/build-push-action@v7
       with:
         context: .
@@ -80,9 +82,16 @@ runs:
           defra.cdp.build.run_id=${{ github.run_id }}
           git.hash=${{ github.sha }}
 
-    - name: commit-version
-      if: inputs.version == '' && (inputs.push == 'true' || inputs.push == true)
-      uses: anothrNick/github-tag-action@4ed44965e0db8dab2b466a16da04aec3cc312fd8
+    - name: Remove version tag if the image was not pushed
+      if: >-
+        (failure() || cancelled()) && inputs.push == 'true'
+        && steps.version.outcome == 'success' && steps.docker-build.outcome != 'success'
+        && steps.version.outputs.old_tag != '' && steps.version.outputs.old_tag != steps.version.outputs.new_tag
+      shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        WITH_V: false
+        TAG: ${{ steps.version.outputs.new_tag }}
+      run: |
+        curl --fail-with-body -s -X DELETE \
+          -H "Authorization: token ${GITHUB_TOKEN}" \
+          "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}"
