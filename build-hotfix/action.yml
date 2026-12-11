@@ -88,14 +88,14 @@ runs:
         echo "Branch '${GITHUB_REF_NAME}' -> prerelease suffix '${suffix}'"
         echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
 
-    # Tags before the image push, so a failed or repeated push never reuses a version
+    # Tags before the image push, so two concurrent builds cannot claim the same version
     - name: auto-version
       id: version
       uses: DEFRA/cdp-build-action/tag-version@main
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         WITH_V: false
-        DRY_RUN: ${{ !(inputs.push == 'true' || inputs.push == true) }}
+        DRY_RUN: ${{ inputs.push != 'true' }}
         DEFAULT_BUMP: patch
         TAG_CONTEXT: branch
         PRERELEASE: true

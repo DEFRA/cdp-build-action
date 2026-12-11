@@ -76,7 +76,7 @@ runs:
       with:
         mask-password: 'true'
 
-    # Tags before the image push, so a failed or repeated push never reuses a version
+    # Tags before the image push, so two concurrent builds cannot claim the same version
     - name: auto-version
       id: version
       if: inputs.version == ''
@@ -84,7 +84,7 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         WITH_V: false
-        DRY_RUN: ${{ !(inputs.push == 'true' || inputs.push == true) }}
+        DRY_RUN: ${{ inputs.push != 'true' }}
         TAG_CONTEXT: ${{ inputs.prerelease == 'true' && 'branch' || '' }}
         PRERELEASE: ${{ inputs.prerelease }}
         PRERELEASE_SUFFIX: ${{ inputs.prerelease == 'true' && inputs.prerelease-suffix || '' }}
