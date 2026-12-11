@@ -50,6 +50,7 @@ runs:
       with:
         mask-password: 'true'
 
+    # Tags before the image push, so a failed or repeated push never reuses a version
     - name: auto-version
       id: version
       if: inputs.version == ''
@@ -57,7 +58,7 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         WITH_V: false
-        DRY_RUN: true
+        DRY_RUN: ${{ !(inputs.push == 'true' || inputs.push == true) }}
         TAG_CONTEXT: ${{ inputs.prerelease == 'true' && 'branch' || '' }}
         PRERELEASE: ${{ inputs.prerelease }}
         PRERELEASE_SUFFIX: ${{ inputs.prerelease == 'true' && inputs.prerelease-suffix || '' }}
@@ -80,13 +81,3 @@ runs:
           defra.cdp.testsuite.name=${{ inputs.image-name }}
           defra.cdp.build.run_id=${{ github.run_id }}
           git.hash=${{ github.sha }}
-
-    - name: commit-version
-      if: inputs.version == '' && (inputs.push == 'true' || inputs.push == true)
-      uses: DEFRA/cdp-build-action/tag-version@main
-      env:
-        GITHUB_TOKEN: ${{ inputs.github-token }}
-        WITH_V: false
-        TAG_CONTEXT: ${{ inputs.prerelease == 'true' && 'branch' || '' }}
-        PRERELEASE: ${{ inputs.prerelease }}
-        PRERELEASE_SUFFIX: ${{ inputs.prerelease == 'true' && inputs.prerelease-suffix || '' }}

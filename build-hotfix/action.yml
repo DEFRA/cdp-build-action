@@ -88,13 +88,14 @@ runs:
         echo "Branch '${GITHUB_REF_NAME}' -> prerelease suffix '${suffix}'"
         echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
 
+    # Tags before the image push, so a failed or repeated push never reuses a version
     - name: auto-version
       id: version
       uses: DEFRA/cdp-build-action/tag-version@main
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         WITH_V: false
-        DRY_RUN: true
+        DRY_RUN: ${{ !(inputs.push == 'true' || inputs.push == true) }}
         DEFAULT_BUMP: patch
         TAG_CONTEXT: branch
         PRERELEASE: true
@@ -120,17 +121,6 @@ runs:
           defra.cdp.build.run_id=${{ github.run_id }}
           defra.cdp.hotfix=${{ steps.version.outputs.new_tag }}
           git.hash=${{ github.sha }}
-
-    - name: commit-version
-      if: inputs.push
-      uses: DEFRA/cdp-build-action/tag-version@main
-      env:
-        GITHUB_TOKEN: ${{ inputs.github-token }}
-        WITH_V: false
-        DEFAULT_BUMP: patch
-        TAG_CONTEXT: branch
-        PRERELEASE: true
-        PRERELEASE_SUFFIX: ${{ steps.branch-suffix.outputs.suffix }}
 
     - name: Build and push Docker build stages
       if: ${{ inputs.push-build-stages == 'true' }}
