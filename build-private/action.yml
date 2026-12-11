@@ -90,8 +90,6 @@ runs:
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
+        IMAGE_NAME: ${{ inputs.image-name }}
         TAG: ${{ steps.version.outputs.new_tag }}
-      run: |
-        curl --fail-with-body -s -X DELETE \
-          -H "Authorization: token ${GITHUB_TOKEN}" \
-          "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}"
+      run: ${{ github.action_path }}/../build/remove-unpushed-tag.sh
