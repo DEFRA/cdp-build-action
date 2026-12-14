@@ -88,19 +88,21 @@ runs:
         echo "Branch '${GITHUB_REF_NAME}' -> prerelease suffix '${suffix}'"
         echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
 
+    # Tags before the build so concurrent runs cannot claim the same version; removed below if the image is not pushed
     - name: auto-version
       id: version
       uses: anothrNick/github-tag-action@4ed44965e0db8dab2b466a16da04aec3cc312fd8
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         WITH_V: false
-        DRY_RUN: true
+        DRY_RUN: ${{ inputs.push != 'true' }}
         DEFAULT_BUMP: patch
         TAG_CONTEXT: branch
         PRERELEASE: true
         PRERELEASE_SUFFIX: ${{ steps.branch-suffix.outputs.suffix }}
 
     - name: Docker Build
+      id: docker-build
       uses: docker/build-push-action@v7
       with:
         context: .
@@ -121,16 +123,17 @@ runs:
           defra.cdp.hotfix=${{ steps.version.outputs.new_tag }}
           git.hash=${{ github.sha }}
 
-    - name: commit-version
-      if: inputs.push
-      uses: anothrNick/github-tag-action@4ed44965e0db8dab2b466a16da04aec3cc312fd8
+    - name: Remove version tag if the image was not pushed
+      if: >-
+        (failure() || cancelled()) && inputs.push == 'true'
+        && steps.version.outcome == 'success' && steps.docker-build.outcome != 'success'
+        && steps.version.outputs.old_tag != '' && steps.version.outputs.old_tag != steps.version.outputs.new_tag
+      shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        WITH_V: false
-        DEFAULT_BUMP: patch
-        TAG_CONTEXT: branch
-        PRERELEASE: true
-        PRERELEASE_SUFFIX: ${{ steps.branch-suffix.outputs.suffix }}
+        IMAGE_NAME: ${{ inputs.image-name }}
+        TAG: ${{ steps.version.outputs.new_tag }}
+      run: ${{ github.action_path }}/../build/remove-unpushed-tag.sh
 
     - name: Build and push Docker build stages
       if: ${{ inputs.push-build-stages == 'true' }}

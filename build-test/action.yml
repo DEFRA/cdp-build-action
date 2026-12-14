@@ -50,6 +50,7 @@ runs:
       with:
         mask-password: 'true'
 
+    # Tags before the build so concurrent runs cannot claim the same version; removed below if the image is not pushed
     - name: auto-version
       id: version
       if: inputs.version == ''
@@ -57,12 +58,13 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         WITH_V: false
-        DRY_RUN: true
+        DRY_RUN: ${{ inputs.push != 'true' }}
         TAG_CONTEXT: ${{ inputs.prerelease == 'true' && 'branch' || '' }}
         PRERELEASE: ${{ inputs.prerelease }}
         PRERELEASE_SUFFIX: ${{ inputs.prerelease == 'true' && inputs.prerelease-suffix || '' }}
 
     - name: Docker Build
+      id: docker-build
       uses: docker/build-push-action@v7
       with:
         context: .
@@ -81,12 +83,14 @@ runs:
           defra.cdp.build.run_id=${{ github.run_id }}
           git.hash=${{ github.sha }}
 
-    - name: commit-version
-      if: inputs.version == '' && (inputs.push == 'true' || inputs.push == true)
-      uses: anothrNick/github-tag-action@4ed44965e0db8dab2b466a16da04aec3cc312fd8
+    - name: Remove version tag if the image was not pushed
+      if: >-
+        (failure() || cancelled()) && inputs.push == 'true'
+        && steps.version.outcome == 'success' && steps.docker-build.outcome != 'success'
+        && steps.version.outputs.old_tag != '' && steps.version.outputs.old_tag != steps.version.outputs.new_tag
+      shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        WITH_V: false
-        TAG_CONTEXT: ${{ inputs.prerelease == 'true' && 'branch' || '' }}
-        PRERELEASE: ${{ inputs.prerelease }}
-        PRERELEASE_SUFFIX: ${{ inputs.prerelease == 'true' && inputs.prerelease-suffix || '' }}
+        IMAGE_NAME: ${{ inputs.image-name }}
+        TAG: ${{ steps.version.outputs.new_tag }}
+      run: ${{ github.action_path }}/../build/remove-unpushed-tag.sh
