@@ -99,6 +99,10 @@ amend "hotfix, reworded again"; tag 1.2.4-hotfix-x.2
 git -C "${workdir}/repo" checkout -q 1.2.4-hotfix-x.1
 check "re-run on an older commit keeps its own hotfix tag" 1.2.4-hotfix-x.1 "$(new_tag_from DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-x)"
 
+new_repo; tag 1.2.3; branch hotfix/x; commit "one"; tag 1.2.4-hotfix-x.0; commit "two"; tag 1.2.4-hotfix-x.1
+git -C "${workdir}/repo" checkout -q 1.2.4-hotfix-x.0
+check "forced re-run on an older commit takes the next free number" 1.2.4-hotfix-x.2 "$(new_tag_from DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-x FORCE_WITHOUT_CHANGES=true)"
+
 new_repo; tag 1.2.3; branch hotfix/x; commit "one"; tag 1.2.4-hotfix-x.9; commit "two"; tag 1.2.4-hotfix-x.10; commit "three"
 check "pre-release numbers compare as numbers" 1.2.4-hotfix-x.11 "$(new_tag_from DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-x)"
 

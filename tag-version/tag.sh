@@ -203,7 +203,7 @@ then
     pre_tag=$( (git tag --list "${new}-${suffix}.*" --sort=-v:refname | grep -E "$preTagFmt" | head -n 1) || true)
     # A re-run of an older commit keeps its own tag instead of getting a new, higher number
     tagged_here=$( (git tag --points-at HEAD | grep -E "$preTagFmt" | head -n 1) || true)
-    if [ -n "$tagged_here" ]; then pre_tag="$tagged_here"; fi
+    if [ -n "$tagged_here" ] && [ "$force_without_changes_pre" == "false" ]; then pre_tag="$tagged_here"; fi
     # get current commit hash for tag
     pre_tag_commit=$(git rev-list -n 1 "$pre_tag" || true)
     # skip if there are no new commits for pre_release
