@@ -14,7 +14,8 @@ which installed its base image, Alpine packages and the `semver` npm package on 
 - With `prerelease: true`, outside `main` and `master`, the version gets a suffix: `1.3.0-beta.0`, then `1.3.0-beta.1`.
 - The pre-release number is one more than the highest `<version>-<suffix>.N` tag anywhere in the repository. The
   original only counted tags in the branch history, so a rebased or amended branch picked a number that was already
-  taken. This is the only change from the original.
+  taken. A commit that already has a pre-release tag keeps it, also with `tag-context: repo`, where the original gave
+  it a new number. These are the only changes from the original.
 
 ## Example usage
 
