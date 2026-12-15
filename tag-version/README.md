@@ -12,6 +12,9 @@ which installed its base image, Alpine packages and the `semver` npm package on 
 - Commit messages since that tag are searched for `#major`, `#minor`, `#patch` or `#none`.
 - Without one of those, `default-bump` is used (`minor`).
 - With `prerelease: true`, outside `main` and `master`, the version gets a suffix: `1.3.0-beta.0`, then `1.3.0-beta.1`.
+- The pre-release number is one more than the highest `<version>-<suffix>.N` tag anywhere in the repository. The
+  original only counted tags in the branch history, so a rebased or amended branch picked a number that was already
+  taken. This is the only change from the original.
 
 ## Example usage
 
@@ -74,4 +77,4 @@ Where npm can't produce a version, our function fails with an error (the npm CLI
 id).
 
 `tag.test.sh` runs `tag.sh` in dry-run mode on throwaway git repos and checks the version it works out. The expected
-versions are the ones the original action produced. Set `TAG_SCRIPT` to run the same scenarios against another script.
+versions are the ones the original action produced, except the pre-release numbering after rewritten history. Set `TAG_SCRIPT` to run the same scenarios against another script.

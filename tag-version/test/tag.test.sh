@@ -1,5 +1,6 @@
 #!/bin/bash
-# Runs tag.sh on throwaway git repos. Expected versions were recorded from anothrNick/github-tag-action 1.75.0.
+# Runs tag.sh on throwaway git repos. Expected versions were recorded from anothrNick/github-tag-action 1.75.0,
+# except pre-release numbering after rewritten history, which we changed (see README).
 
 set -uo pipefail
 
@@ -21,6 +22,10 @@ new_repo() {
 
 commit() {
     git -C "${workdir}/repo" -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m "$1"
+}
+
+amend() {
+    git -C "${workdir}/repo" -c user.name=test -c user.email=test@example.com commit -q --amend --allow-empty -m "$1"
 }
 
 tag() {
@@ -82,6 +87,23 @@ check "hotfix" 1.2.4-hotfix-urgent-b.0 "$(new_tag_from $hotfix)"
 tag 1.2.4-hotfix-urgent-b.0; commit "another hotfix"
 # shellcheck disable=SC2086
 check "next hotfix" 1.2.4-hotfix-urgent-b.1 "$(new_tag_from $hotfix)"
+
+new_repo; tag 1.2.3; branch hotfix/x; commit "hotfix"; tag 1.2.4-hotfix-x.0
+amend "hotfix, reworded"
+# shellcheck disable=SC2086
+check "hotfix after the tagged commit was rewritten away" 1.2.4-hotfix-x.1 "$(new_tag_from DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-x)"
+tag 1.2.4-hotfix-x.1
+# shellcheck disable=SC2086
+check "re-run on a commit that already has a hotfix tag" 1.2.4-hotfix-x.1 "$(new_tag_from DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-x)"
+amend "hotfix, reworded again"; tag 1.2.4-hotfix-x.2
+git -C "${workdir}/repo" checkout -q 1.2.4-hotfix-x.1
+check "re-run on an older commit keeps its own hotfix tag" 1.2.4-hotfix-x.1 "$(new_tag_from DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-x)"
+
+new_repo; tag 1.2.3; branch hotfix/x; commit "one"; tag 1.2.4-hotfix-x.9; commit "two"; tag 1.2.4-hotfix-x.10; commit "three"
+check "pre-release numbers compare as numbers" 1.2.4-hotfix-x.11 "$(new_tag_from DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-x)"
+
+new_repo; tag 1.2.3-hotfix-x.5; tag 1.2.3; branch hotfix/x; commit "hotfix"
+check "pre-release tags of another version are ignored" 1.2.4-hotfix-x.0 "$(new_tag_from DEFAULT_BUMP=patch TAG_CONTEXT=branch PRERELEASE=true PRERELEASE_SUFFIX=hotfix-x)"
 
 new_repo; tag 1.2.3; tag v1.5.0; commit "a change"
 check "v-prefixed tag is ignored without WITH_V" 1.3.0 "$(new_tag_from)"

@@ -1,5 +1,6 @@
 #!/bin/bash
 # Vendored from anothrNick/github-tag-action 1.75.0 (4ed44965e0db8dab2b466a16da04aec3cc312fd8), MIT, see LICENSE.
+# Changed: pre-release numbers count every tag in the repo, not only the branch history (see README).
 
 set -eo pipefail
 
@@ -118,18 +119,12 @@ esac
 
 # get the latest tag that looks like a semver (with or without v)
 matching_tag_refs=$( (grep -E "$tagFmt" <<< "$git_refs") || true)
-matching_pre_tag_refs=$( (grep -E "$preTagFmt" <<< "$git_refs") || true)
 tag=$(head -n 1 <<< "$matching_tag_refs")
-pre_tag=$(head -n 1 <<< "$matching_pre_tag_refs")
 
 # if there are none, start tags at initial version
 if [ -z "$tag" ]
 then
     tag="$tagPrefix$initial_version"
-    if [ -z "$pre_tag" ] && $pre_release
-    then
-        pre_tag="$tagPrefix$initial_version"
-    fi
 fi
 
 # get current commit hash for tag
@@ -203,6 +198,12 @@ esac
 
 if $pre_release
 then
+    # Counts every tag in the repo, not only the branch history: a rebased or amended
+    # branch no longer reaches its earlier pre-release tags and would pick a taken number.
+    pre_tag=$( (git tag --list "${new}-${suffix}.*" --sort=-v:refname | grep -E "$preTagFmt" | head -n 1) || true)
+    # A re-run of an older commit keeps its own tag instead of getting a new, higher number
+    tagged_here=$( (git tag --points-at HEAD | grep -E "$preTagFmt" | head -n 1) || true)
+    if [ -n "$tagged_here" ]; then pre_tag="$tagged_here"; fi
     # get current commit hash for tag
     pre_tag_commit=$(git rev-list -n 1 "$pre_tag" || true)
     # skip if there are no new commits for pre_release
