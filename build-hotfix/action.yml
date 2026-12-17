@@ -91,7 +91,7 @@ runs:
     # Tags before the build so concurrent runs cannot claim the same version; removed below if the image is not pushed
     - name: auto-version
       id: version
-      uses: anothrNick/github-tag-action@4ed44965e0db8dab2b466a16da04aec3cc312fd8
+      uses: DEFRA/cdp-build-action/tag-version@main
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         WITH_V: false
