@@ -8,7 +8,7 @@ well within this timeframe. To prevent the token being reused elsewhere by a bad
 
 ## Prerequisites
 
-A short-lived GitHub access token.
+gh CLI configured with a short-lived GitHub access token.
 
 ## Inputs
 
