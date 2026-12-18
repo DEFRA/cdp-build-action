@@ -16,8 +16,6 @@ None - this workflow assumes that the GitHub CLI (`gh`) has been configured with
 
 ## How to use it
 
-### Standard CI/CD workflow (single repo)
-
 Most workflows only need a token for their own repository to commit/push and bypass branch protection.
 Omit `repositories` and it defaults to the calling repo:
 
@@ -27,7 +25,13 @@ Omit `repositories` and it defaults to the calling repo:
 
       - name: Get token
         id: get-token
-        uses: DEFRA/cdp-build-action/revoke-github-token@stable
+        uses: DEFRA/cdp-build-action/get-github-token-v2@stable
         with:
-          token: 
+          role_to_assume: arn:aws:iam::094954420758:role/github-actions-role
+          token_service_url: https://dn6yr97qx9.execute-api.eu-west-2.amazonaws.com/management/github/token
+          email: ${{ env.cdp-gitbot-email }}
+          username: ${{ env.cdp-gitbot-name }}
+
+      - name: Revoke token
+        uses: DEFRA/cdp-build-action/revoke-github-token@stable
 ```
