@@ -1,0 +1,9 @@
+name: Token cleanup
+inputs:
+  token:
+    required: true
+    description: Revoke the temporary scoped github token once the job has completed
+runs:
+  using: node24
+  main: main.js
+  post: post.js
