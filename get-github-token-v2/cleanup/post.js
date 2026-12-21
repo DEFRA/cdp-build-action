@@ -4,13 +4,6 @@ const { execFileSync } = require('node:child_process');
 async function cleanup() {
   fs.rmSync(`${process.env.RUNNER_TEMP}/cdp-gitconfig`, { force: true });
 
-  try {
-    // '^$' removes only the empty value we added
-    execFileSync('git', ['config', '--local', '--unset-all', 'http.https://github.com/.extraheader', '^$']);
-  } catch {
-    // no repo, or nothing to remove
-  }
-
   const token = process.env.STATE_token;
   const precheck = await fetch('https://api.github.com/installation/repositories', {
     headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'cdp-get-github-token-action' },
