@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.8.0](https://github.com/DEFRA/cdp-build-action/compare/v1.7.0...v1.8.0) (2026-12-22)
+
+
+### Features
+
+* CORE-3810 Tag version before the build and remove it if the image is not pushed ([#163](https://github.com/DEFRA/cdp-build-action/issues/163)) ([e9b50c4](https://github.com/DEFRA/cdp-build-action/commit/e9b50c4c20597c457e20126d5097c044ccf93661))
+* CORE-3812 Switch build actions to tag-version ([#161](https://github.com/DEFRA/cdp-build-action/issues/161)) ([874fcab](https://github.com/DEFRA/cdp-build-action/commit/874fcab0921f697be4bba03117bba95dd9f9ba11))
+* CORE-4522 add custom checkov checks and option to check plan ([#155](https://github.com/DEFRA/cdp-build-action/issues/155)) ([55a6618](https://github.com/DEFRA/cdp-build-action/commit/55a6618d8360f66694c818fcafb1498a7437be22))
+
 ## [1.7.0](https://github.com/DEFRA/cdp-build-action/compare/v1.6.0...v1.7.0) (2026-11-23)
 
 
